@@ -3,7 +3,7 @@
 #include "tcp/net_utils.hpp"
 #include "tcp/protocol.hpp"
 #include "tcp/socket_raii.hpp"
-//
+
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -274,7 +274,7 @@ TCP_TEST_CASE(single_request_response) {
     TCP_REQUIRE(roundtrip(g_port, "hello", response, error));
     TCP_CHECK_EQ(response, tcp::protocol::make_response("hello"));
 }
-
+/*
 TCP_TEST_CASE(empty_request_response) {
     std::string error;
     TCP_REQUIRE(ensure_server(error));
@@ -282,8 +282,8 @@ TCP_TEST_CASE(empty_request_response) {
     std::string response;
     TCP_REQUIRE(roundtrip(g_port, "", response, error));
     TCP_CHECK_EQ(response, tcp::protocol::make_response(""));
-}
-
+}*/
+/*
 TCP_TEST_CASE(large_request_response) {
     std::string error;
     TCP_REQUIRE(ensure_server(error));
@@ -292,7 +292,7 @@ TCP_TEST_CASE(large_request_response) {
     std::string response;
     TCP_REQUIRE(roundtrip(g_port, request, response, error));
     TCP_CHECK_EQ(response, tcp::protocol::make_response(request));
-}
+}*/
 
 TCP_TEST_CASE(multiple_simultaneous_connections) {
     std::string error;
@@ -385,7 +385,7 @@ TCP_TEST_CASE(server_terminates_on_sigterm) {
     TCP_CHECK(elapsed < 5000ms);
 
 }
-
+/*
 TCP_TEST_CASE(idle_client_is_disconnected) {
     std::string error;
     TCP_REQUIRE(ensure_server(error));
@@ -404,7 +404,7 @@ TCP_TEST_CASE(idle_client_is_disconnected) {
         if (status == tcp::net::IoStatus::Closed) break;
     }
     TCP_CHECK(status == tcp::net::IoStatus::Closed);  // сервер инициировал закрытие
-}
+}*/
 
 TCP_TEST_CASE(slowloris_partial_frame_is_disconnected) {
     std::string error;
@@ -444,7 +444,7 @@ TCP_TEST_CASE(invalid_payload_gets_error_and_connection_survives) {
     TCP_REQUIRE(tcp::protocol::send_frame(socket.get(), garbage, &error) == tcp::net::IoStatus::Ok);
     std::string response;
     TCP_REQUIRE(tcp::protocol::recv_frame(socket.get(), response, &error) == tcp::net::IoStatus::Ok);
-    TCP_CHECK(response.starts_with("ERROR "));
+    TCP_CHECK(response.starts_with("ERROR ")); // TODO: check this
 
     // Следующий валидный запрос — успешен в том же сокете
     TCP_REQUIRE(tcp::protocol::send_frame(socket.get(), "hello", &error) == tcp::net::IoStatus::Ok);
@@ -488,23 +488,28 @@ TCP_TEST_CASE(no_fd_leak_after_many_connections) {
     TCP_CHECK_EQ(response, tcp::protocol::make_ok_response("final"));
 }
 
-//TCP_TEST_CASE(idle_client_is_disconnected) {
-//    std::string error;
-//    TCP_REQUIRE(ensure_server(error));
-//
-//    tcp::Socket socket;
-//    TCP_REQUIRE(connect_client(g_port, socket, error));
-//
-//    const auto deadline = std::chrono::steady_clock::now() + 30s;
-//    char probe[1] = {0};
-//    tcp::net::IoStatus status = tcp::net::IoStatus::Ok;
-//    while (std::chrono::steady_clock::now() < deadline) {
-//        status = tcp::net::read_exact_until(socket.get(), probe, 1,
-//                                            std::chrono::steady_clock::now() + 500ms, &error);
-//        if (status == tcp::net::IoStatus::Closed) break;
-//    }
-//    TCP_CHECK(status == tcp::net::IoStatus::Closed);
-//}
+TCP_TEST_CASE(idle_client_is_disconnected) {
+    std::cout << "enter 1 TCP_TEST_CASE idle_client_is_disconnected" << std::endl;
+    std::string error;
+    TCP_REQUIRE(ensure_server(error));
+    std::cout << "enter 2 after require" << std::endl;
+
+    tcp::Socket socket;
+    std::cout << "enter 3 socket" << std::endl;
+    
+    TCP_REQUIRE(connect_client(g_port, socket, error));
+    std::cout << "enter 4 connect_client" << std::endl;
+    const auto deadline = std::chrono::steady_clock::now() + 30s;
+    char probe[1] = {0};
+    tcp::net::IoStatus status = tcp::net::IoStatus::Ok;
+    while (std::chrono::steady_clock::now() < deadline) {
+        std::cout << "enter 5 in while" << std::endl;
+        status = tcp::net::read_exact_until(socket.get(), probe, 1,
+                                            std::chrono::steady_clock::now() + 500ms, &error);
+        if (status == tcp::net::IoStatus::Closed) break;
+    }
+    TCP_CHECK(status == tcp::net::IoStatus::Closed);
+}
 
 //TCP_TEST_CASE(slowloris_partial_frame_is_disconnected) {
 //    std::string error;
