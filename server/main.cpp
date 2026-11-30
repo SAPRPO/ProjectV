@@ -42,7 +42,7 @@ struct Config {
     std::uint16_t port{5555};
     std::size_t  max_connections{64};
     //std::chrono::milliseconds idle_timeout{60000};
-    std::chrono::milliseconds idle_timeout{30000};
+    std::chrono::milliseconds idle_timeout{30000};  // maybe 10000
     std::chrono::milliseconds request_timeout{5000};
     std::size_t  max_request_size{64 * 1024};
     tcp::LogLevel log_level{tcp::LogLevel::Info};
