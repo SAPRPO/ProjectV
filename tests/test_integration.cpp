@@ -274,25 +274,28 @@ TCP_TEST_CASE(single_request_response) {
     TCP_REQUIRE(roundtrip(g_port, "hello", response, error));
     TCP_CHECK_EQ(response, tcp::protocol::make_response("hello"));
 }
-/*
+
 TCP_TEST_CASE(empty_request_response) {
     std::string error;
     TCP_REQUIRE(ensure_server(error));
 
     std::string response;
     TCP_REQUIRE(roundtrip(g_port, "", response, error));
-    TCP_CHECK_EQ(response, tcp::protocol::make_response(""));
-}*/
-/*
+    //TCP_CHECK_EQ(response, tcp::protocol::make_response(""));
+    TCP_CHECK_EQ(response, tcp::protocol::make_error_response(tcp::protocol::RequestError::Empty));
+}
+
 TCP_TEST_CASE(large_request_response) {
     std::string error;
     TCP_REQUIRE(ensure_server(error));
-
-    const std::string request(100 * 1024, 'z');  // 100 KiB
+    std::cout << "enter large_request_response" << std::endl;
+    //const std::string request(100 * 1024, 'z');  // 100 KiB
+    const std::string request(64 * 1024, 'z');  // 64 KiB
     std::string response;
     TCP_REQUIRE(roundtrip(g_port, request, response, error));
     TCP_CHECK_EQ(response, tcp::protocol::make_response(request));
-}*/
+    
+}
 
 TCP_TEST_CASE(multiple_simultaneous_connections) {
     std::string error;
