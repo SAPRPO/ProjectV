@@ -1,13 +1,10 @@
-
-
-
-Build debug version
+## Build debug version
 
 В директории build выполнить:
 
 cmake -S **.** -B build -DCMAKE_BUILD_TYPE**=**Debug
 
-Сборка проекта
+## Сборка проекта
 
 cmake --build build -j
 
