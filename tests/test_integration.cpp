@@ -388,26 +388,7 @@ TCP_TEST_CASE(server_terminates_on_sigterm) {
     TCP_CHECK(elapsed < 5000ms);
 
 }
-/*
-TCP_TEST_CASE(idle_client_is_disconnected) {
-    std::string error;
-    TCP_REQUIRE(ensure_server(error));
 
-    tcp::Socket socket;
-    TCP_REQUIRE(connect_client(g_port, socket, error));
-
-    // Ничего не отправляем — ждём, пока сервер сам разорвёт по idle_timeout.
-    // Сервер запущен с --idle-timeout; в тестовом запуске ставим короткий через аргументы.
-    const auto deadline = std::chrono::steady_clock::now() + 30s;
-    char probe[1] = {0};
-    tcp::net::IoStatus status = tcp::net::IoStatus::Ok;
-    while (std::chrono::steady_clock::now() < deadline) {
-        status = tcp::net::read_exact_until(socket.get(), probe, 1,
-                                            std::chrono::steady_clock::now() + 500ms, &error);
-        if (status == tcp::net::IoStatus::Closed) break;
-    }
-    TCP_CHECK(status == tcp::net::IoStatus::Closed);  // сервер инициировал закрытие
-}*/
 
 TCP_TEST_CASE(slowloris_partial_frame_is_disconnected) {
     std::string error;
@@ -510,83 +491,6 @@ TCP_TEST_CASE(idle_client_is_disconnected) {
     }
     TCP_CHECK(status == tcp::net::IoStatus::Closed);
 }
-
-//TCP_TEST_CASE(slowloris_partial_frame_is_disconnected) {
-//    std::string error;
-//    TCP_REQUIRE(ensure_server(error));
-//
-//    tcp::Socket socket;
-//    TCP_REQUIRE(connect_client(g_port, socket, error));
-//
-//    const std::string header = tcp::protocol::encode_length(100);
-//    TCP_REQUIRE(tcp::net::write_all(socket.get(), header.data(), header.size(), &error)
-//                == tcp::net::IoStatus::Ok);
-//    const std::string partial(10, 'a');
-//    TCP_REQUIRE(tcp::net::write_all(socket.get(), partial.data(), partial.size(), &error)
-//                == tcp::net::IoStatus::Ok);
-//
-//    const auto deadline = std::chrono::steady_clock::now() + 30s;
-//    char probe[1] = {0};
-//    tcp::net::IoStatus status = tcp::net::IoStatus::Ok;
-//    while (std::chrono::steady_clock::now() < deadline) {
-//        status = tcp::net::read_exact_until(socket.get(), probe, 1,
-//                                            std::chrono::steady_clock::now() + 500ms, &error);
-//        if (status == tcp::net::IoStatus::Closed) break;
-//    }
-//    TCP_CHECK(status == tcp::net::IoStatus::Closed);
-//}
-
-//TCP_TEST_CASE(invalid_payload_gets_error_and_connection_survives) {
-//    std::string error;
-//    TCP_REQUIRE(ensure_server(error));
-//
-//    tcp::Socket socket;
-//    TCP_REQUIRE(connect_client(g_port, socket, error));
-//
-//    const std::string garbage("\x01\x02\x03", 3);
-//    TCP_REQUIRE(tcp::protocol::send_frame(socket.get(), garbage, &error) == tcp::net::IoStatus::Ok);
-//    std::string response;
-//    TCP_REQUIRE(tcp::protocol::recv_frame(socket.get(), response, &error) == tcp::net::IoStatus::Ok);
-//    TCP_CHECK(response.starts_with("ERROR "));
-//
-//    TCP_REQUIRE(tcp::protocol::send_frame(socket.get(), "hello", &error) == tcp::net::IoStatus::Ok);
-//    TCP_REQUIRE(tcp::protocol::recv_frame(socket.get(), response, &error) == tcp::net::IoStatus::Ok);
-//    TCP_CHECK_EQ(response, tcp::protocol::make_ok_response("hello"));
-//}
-//
-//TCP_TEST_CASE(abrupt_rst_does_not_kill_server) {
-//    std::string error;
-//    TCP_REQUIRE(ensure_server(error));
-//
-//    {
-//        tcp::Socket socket;
-//        TCP_REQUIRE(connect_client(g_port, socket, error));
-//        TCP_REQUIRE(tcp::protocol::send_frame(socket.get(), "abrupt", &error)
-//                    == tcp::net::IoStatus::Ok);
-//
-//        linger lin{};
-//        lin.l_onoff = 1;
-//        lin.l_linger = 0;
-//        ::setsockopt(socket.get(), SOL_SOCKET, SO_LINGER, &lin, sizeof(lin));
-//    }
-//
-//    std::string response;
-//    TCP_REQUIRE(roundtrip(g_port, "after-rst", response, error));
-//    TCP_CHECK_EQ(response, tcp::protocol::make_ok_response("after-rst"));
-//}
-
-//TCP_TEST_CASE(no_fd_leak_after_many_connections) {
-//    std::string error;
-//    TCP_REQUIRE(ensure_server(error));
-//
-//    for (int i = 0; i < 200; ++i) {
-//        std::string response;
-//        TCP_REQUIRE(roundtrip(g_port, "ping " + std::to_string(i), response, error));
-//    }
-//    std::string response;
-//    TCP_REQUIRE(roundtrip(g_port, "final", response, error));
-//    TCP_CHECK_EQ(response, tcp::protocol::make_ok_response("final"));
-//}
 
 
 int main(int argc, char** argv) {
